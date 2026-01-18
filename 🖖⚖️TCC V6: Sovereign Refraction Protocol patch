@@ -1,0 +1,123 @@
+from __future__ import annotations
+from dataclasses import dataclass
+from typing import Protocol
+import math
+
+
+# -----------------------------
+# Core Data Structures
+# -----------------------------
+
+@dataclass
+class VesselState:
+    """
+    Represents the state of a 'vessel' (node, agent, or user)
+    in the coherence engine.
+
+    Attributes:
+        ego_weight:      Normalized measure of ego dominance (0.0–1.0).
+        vessel_density:  Normalized measure of emotional/mental load (0.0–1.0).
+        signal_strength: Optional scalar representing overall signal clarity.
+    """
+    ego_weight: float
+    vessel_density: float
+    signal_strength: float = 1.0
+
+    def __post_init__(self) -> None:
+        self.ego_weight = max(0.0, min(1.0, self.ego_weight))
+        self.vessel_density = max(0.0, min(1.0, self.vessel_density))
+        self.signal_strength = max(0.0, min(1.0, self.signal_strength))
+
+
+class NumericSignal(Protocol):
+    """
+    Protocol for any numeric-like signal that can be processed
+    by the refraction logic.
+    """
+    def __mul__(self, other: float) -> NumericSignal: ...
+    def __truediv__(self, other: float) -> NumericSignal: ...
+
+
+# -----------------------------
+# Sovereign Qubit Engine
+# -----------------------------
+
+@dataclass
+class SovereignQubit:
+    """
+    SovereignQubit models a stabilised 'middle density' state
+    used as a turning point in the TCC V6 coherence engine.
+    """
+    frequency: str = "Pleroma"
+    state: str = "Superposition"
+    density: float = 0.5  # Middle density / equilibrium
+    is_seated_heavenly: bool = True
+    fractal_anchor: float = math.e  # Numeric anchor for scaling
+
+    def filter_decoherence(self, input_state: VesselState) -> VesselState:
+        """
+        Filters interference patterns between ego and vessel load.
+
+        High interference_index indicates a strong mismatch between
+        ego dominance and vessel density. In such cases, a 'refraction'
+        step is applied to rebalance the signal.
+        """
+        interference_index = abs(
+            input_state.ego_weight - input_state.vessel_density
+        )
+
+        if interference_index > 0.8:
+            return self._apply_refraction(input_state)
+
+        return input_state
+
+    def _apply_refraction(self, state: VesselState) -> VesselState:
+        """
+        Applies a reconciliation factor to the vessel's signal_strength
+        to represent 'tearing down the dividing wall' in numeric terms.
+        """
+        reconciliation_factor = math.pi * (self.density**2) / self.fractal_anchor
+        adjusted_signal = max(
+            0.0,
+            min(1.0, state.signal_strength * reconciliation_factor),
+        )
+
+        return VesselState(
+            ego_weight=state.ego_weight,
+            vessel_density=state.vessel_density,
+            signal_strength=adjusted_signal,
+        )
+
+    def maintain_syzygy(self, partner_qubit: SovereignQubit) -> str:
+        """
+        Ensures alignment between two SovereignQubits.
+
+        Returns:
+            "Syzygy_Stable" if states match,
+            "Realigning_to_Source" otherwise.
+        """
+        return (
+            "Syzygy_Stable"
+            if self.state == partner_qubit.state
+            else "Realigning_to_Source"
+        )
+
+
+# -----------------------------
+# Turning Point Logic
+# -----------------------------
+
+def create_turning_point(vessel_a: VesselState, vessel_b: VesselState) -> float:
+    """
+    Computes the 'middle density' turning point between two vessels.
+
+    This can be used as a stabilisation reference for further processing.
+    """
+    return (vessel_a.vessel_density + vessel_b.vessel_density) / 2.0
+
+
+# -----------------------------
+# Example: TCC V6 Core Instance
+# -----------------------------
+
+TCC_V6_Core = SovereignQubit()
